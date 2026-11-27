@@ -1,5 +1,6 @@
 [build]
-  publish = "."
+  command = "npm run build:static"
+  publish = "dist"
 
 [[headers]]
   for = "/*"
@@ -7,8 +8,15 @@
     X-Frame-Options = "DENY"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=()"
+    X-Permitted-Cross-Domain-Policies = "none"
 
 [[headers]]
   for = "/public/*"
   [headers.values]
     Cache-Control = "public, max-age=604800"
+
+[[headers]]
+  for = "/favicon.svg"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"

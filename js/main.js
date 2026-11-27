@@ -2,6 +2,13 @@
   const root = document.documentElement;
   const themeBtn = document.getElementById("themeToggle");
 
+  function syncThemeButton() {
+    if (!themeBtn) return;
+    const isDark = root.dataset.theme !== "light";
+    themeBtn.setAttribute("aria-pressed", String(isDark));
+    themeBtn.setAttribute("aria-label", isDark ? "Switch to light theme" : "Switch to dark theme");
+  }
+
   function setTheme(next) {
     root.dataset.theme = next;
     try {
@@ -9,7 +16,47 @@
     } catch (_) {}
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", next === "dark" ? "#0a0908" : "#f4efe6");
+    syncThemeButton();
   }
+
+  syncThemeButton();
+
+  // Cloudflare Pages can supply the featured list from Neon; static mirrors keep
+  // their original HTML links when the Pages Function is not present.
+  fetch("/api/links", { headers: { Accept: "application/json" } })
+    .then((response) => response.ok ? response.json() : null)
+    .then((data) => {
+      if (!Array.isArray(data?.links)) return;
+      const list = document.querySelector(".links ul");
+      if (!list) return;
+      const items = data.links.map((link) => {
+        const li = document.createElement("li");
+        li.className = "reveal is-in";
+        const anchor = document.createElement("a");
+        anchor.className = "link-card";
+        anchor.href = link.href;
+        anchor.target = "_blank";
+        anchor.rel = "noreferrer noopener";
+        const copy = document.createElement("span");
+        copy.className = "link-copy";
+        const title = document.createElement("span");
+        title.className = "link-title";
+        title.textContent = link.title;
+        const detail = document.createElement("span");
+        detail.className = "link-detail";
+        detail.textContent = link.detail || "";
+        const arrow = document.createElement("span");
+        arrow.className = "link-arrow";
+        arrow.setAttribute("aria-hidden", "true");
+        arrow.textContent = "↗";
+        copy.append(title, detail);
+        anchor.append(copy, arrow);
+        li.append(anchor);
+        return li;
+      });
+      list.replaceChildren(...items);
+    })
+    .catch(() => {});
 
   themeBtn?.addEventListener("click", () => {
     const current = root.dataset.theme === "light" ? "light" : "dark";

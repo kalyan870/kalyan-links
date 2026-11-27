@@ -1,0 +1,5 @@
+CLERK_PUBLISHABLE_KEY=pk_test_replace_with_clerk_publishable_key
+CLERK_JWT_KEY=replace_with_clerk_jwt_public_key_pem
+CLERK_AUTHORIZED_PARTIES=https://kalyan-links.pages.dev,http://127.0.0.1:8787,http://localhost:8787
+ADMIN_CLERK_USER_ID=user_replace_with_your_clerk_user_id
+NEON_DATABASE_URL=postgresql://user:password@host/dbname?sslmode=require

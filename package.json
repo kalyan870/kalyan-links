@@ -1,0 +1,19 @@
+{
+  "name": "kalyan-links",
+  "private": true,
+  "type": "module",
+  "version": "1.1.0",
+  "description": "Static link page with an optional Clerk-protected Cloudflare Pages admin API backed by Neon.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:static": "node scripts/build.mjs --static",
+    "deploy:cloudflare": "npm run build && wrangler pages deploy dist"
+  },
+  "dependencies": {
+    "@clerk/backend": "^2.30.0",
+    "@neondatabase/serverless": "^1.0.2"
+  },
+  "devDependencies": {
+    "wrangler": "^4.50.0"
+  }
+}
