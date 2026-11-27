@@ -8,6 +8,18 @@ Cinematic personal landing page with light/dark theme, staggered entrance motion
 - Firebase Hosting: https://kalyan-links.web.app/
 - GitHub Pages: https://kalyan870.github.io/kalyan-links/
 
+## Output screenshots
+
+Desktop preview:
+
+![Kalyan Links desktop screenshot](screenshots/kalyan-links-desktop.png)
+[Open desktop PNG](screenshots/kalyan-links-desktop.png)
+
+Mobile preview:
+
+![Kalyan Links mobile screenshot](screenshots/kalyan-links-mobile.png)
+[Open mobile PNG](screenshots/kalyan-links-mobile.png)
+
 ## Local preview
 
 Open `index.html` in a browser, or serve the folder:
