@@ -1,75 +1,112 @@
-# Saragadam Kalyan — Link in Bio
+# Kalyan Links
 
-Cinematic personal landing page with light/dark theme, staggered entrance motion (anime.js), and featured links.
+### Saragadam Kalyan · AI Engineer · Visakhapatnam
 
-Cloudflare Pages also supports an optional private link manager at `/admin.html`. The public page stays readable without signing in. The manager requires a Clerk admin account and a Neon database; secrets are server-only Cloudflare Pages variables. Firebase, Netlify, and GitHub Pages publish the static public page only.
+[![Cloudflare Pages](https://img.shields.io/badge/Cloudflare-Pages-f38020?logo=cloudflare&logoColor=white)](https://kalyan-links.pages.dev/)
+[![Firebase Hosting](https://img.shields.io/badge/Firebase-Hosting-ffca28?logo=firebase&logoColor=black)](https://kalyan-links.web.app/)
+[![GitHub Pages](https://img.shields.io/badge/GitHub-Pages-222?logo=github)](https://kalyan870.github.io/kalyan-links/)
+[![Verify site](https://github.com/kalyan870/kalyan-links/actions/workflows/verify.yml/badge.svg)](https://github.com/kalyan870/kalyan-links/actions/workflows/verify.yml)
 
-## Live deployments
+**A compact personal hub for Kalyan’s professional profile, projects, and writing.** The page is a fast static site with theme switching and reduced-motion support. Cloudflare Pages can optionally power a Clerk-protected link manager backed by Neon.
 
-- Cloudflare Pages: https://kalyan-links.pages.dev/
-- Firebase Hosting: https://kalyan-links.web.app/
-- GitHub Pages: https://kalyan870.github.io/kalyan-links/
+**[Open the live website →](https://kalyan-links.pages.dev/)**
 
-## Output screenshots
+> **Admin setup status:** the public site is live. The optional Clerk/Neon admin API needs owner credentials and the database migration configured in Cloudflare before link edits are enabled; the static page remains usable without them.
 
-Desktop preview:
+## Preview
 
-![Kalyan Links desktop screenshot](screenshots/kalyan-links-desktop.png)
-[Open desktop PNG](screenshots/kalyan-links-desktop.png)
+| Desktop | Mobile |
+| --- | --- |
+| ![Kalyan Links desktop preview](screenshots/kalyan-links-desktop.png) | ![Kalyan Links mobile preview](screenshots/kalyan-links-mobile.png) |
 
-Mobile preview:
+## Highlights
 
-![Kalyan Links mobile screenshot](screenshots/kalyan-links-mobile.png)
-[Open mobile PNG](screenshots/kalyan-links-mobile.png)
+- Direct links to LinkedIn, GitHub, Substack, AI projects, KalyanHub, and InterviewIQ.
+- Responsive layout with persistent light and dark themes.
+- Keyboard skip link, visible focus states, and reduced-motion handling.
+- Social preview metadata, favicon, sitemap, and crawler rules.
+- Security headers across supported static hosts.
+- Optional Cloudflare admin panel to add, edit, and remove featured links.
+- Existing screenshots and profile image are maintained in `screenshots/` and `public/`.
 
-## Local preview
+## Architecture
 
-Open `index.html` in a browser, or serve the folder:
-
-```bash
-npx serve .
+```mermaid
+flowchart LR
+  Visitor[Visitor] --> Static[Static page: HTML, CSS, JS]
+  Static -->|optional GET /api/links| Pages[Cloudflare Pages Function]
+  Pages --> Neon[(Neon Postgres)]
+  Admin[Admin browser] -->|sign in| Clerk[Clerk]
+  Clerk -->|signed session token| Admin
+  Admin -->|authenticated API requests| Pages
+  Pages -. verifies token signature and admin ID .-> Clerk
+  Firebase[Firebase Hosting] --> Static
+  GitHub[GitHub Pages] --> Static
 ```
 
-## Clerk + Neon on Cloudflare Pages
+The public page works without authentication or a database. Clerk and Neon are only used by the optional Cloudflare admin/API; Firebase and GitHub Pages are static mirrors. R2 is not included because this site has no upload or media-storage feature.
 
-The admin panel is designed for Cloudflare Pages Functions. Static mirrors on Firebase and GitHub Pages do not include the server API.
+More detail: [architecture and deployment notes](docs/ARCHITECTURE.md).
 
-1. Create a Clerk application, restrict sign-up to your own account, and add `https://kalyan-links.pages.dev` as an allowed origin. Copy its publishable key, PEM JWT public key, and your Clerk user ID.
-2. Create a Neon Postgres database and run [`migrations/001_featured_links.sql`](migrations/001_featured_links.sql) in its SQL editor. It creates the featured-links table and seeds the existing public links.
-3. In Cloudflare Pages → `kalyan-links` → Settings → Variables and Secrets, set `CLERK_PUBLISHABLE_KEY` (public frontend key), `CLERK_JWT_KEY` (secret), `CLERK_AUTHORIZED_PARTIES` (`https://kalyan-links.pages.dev`), `ADMIN_CLERK_USER_ID` (secret), and `NEON_DATABASE_URL` (secret).
-4. Redeploy the Pages project, then open `/admin.html`. A valid Clerk session is checked on every write by the Pages Function, and writes are restricted to the configured Clerk user ID.
-
-For local development, copy `.dev.vars.example` to `.dev.vars`, replace the placeholders locally, then run `npm install`, `npm run build`, and `npx wrangler pages dev dist`. `.dev.vars` is ignored by Git. Never commit actual credentials. Production `CLERK_AUTHORIZED_PARTIES` should contain only the production origin; the example also lists local origins for development.
-
-The manager supports adding, editing, and deleting HTTPS links. The public page reads from Neon when the API is configured and retains its embedded links if the API is unavailable. No R2 bucket is added because this site has no file-upload or generated-media feature.
-
-Cloudflare deployment (after configuring the secrets above):
-
-```bash
-npm install
-npm run deploy:cloudflare
-```
-
-### Architecture
+## Repository layout
 
 ```text
-Visitors → static HTML/CSS/JS → Cloudflare Pages
-Admin → ClerkJS sign-in → Pages Function (verify Clerk JWT + admin user ID)
-                               └→ Neon Postgres (parameterized link CRUD)
+index.html                 Public landing page
+css/                       Responsive styling and themes
+js/main.js                 Theme and optional public-link loading
+admin.html, js/admin.js    Cloudflare-only link management UI
+functions/api/             Cloudflare Pages API and server-side auth
+migrations/                Neon schema and initial featured links
+public/                    Profile image and public assets
+screenshots/               Desktop and mobile previews
+scripts/build.mjs          Cloudflare and static-only output builds
+docs/                      Architecture and operations notes
+.github/workflows/         Verification and GitHub Pages deployment
 ```
 
-The API limits link fields, requires HTTPS destinations, uses parameterized Neon queries, and returns no-store responses. No database URL, Clerk secret, or JWT verification key is shipped to the browser. R2 is intentionally not configured because this site has no uploaded files or generated media.
-
-## Deploy to Netlify
-
-This is a static-only mirror. Build the public output first so backend source, migrations, and admin code are not published.
-
-### Netlify CLI
+## Local development
 
 ```bash
 npm ci
-npm run build:static
-npx netlify deploy --prod --dir=dist
+npm run build
+npx wrangler pages dev dist
 ```
 
-For a Git-connected Netlify site, use build command `npm run build:static` and publish directory `dist` (also set in `netlify.toml`). The Clerk/Neon API runs only on Cloudflare Pages.
+For the static-only preview:
+
+```bash
+npm run build:static
+npx serve dist
+```
+
+Static output omits the admin page and admin JavaScript. For the Cloudflare admin locally, copy `.dev.vars.example` to `.dev.vars` and use your own development credentials; `.dev.vars` is ignored by Git.
+
+## Deployments
+
+| Host | URL | Published content |
+| --- | --- | --- |
+| Cloudflare Pages | [kalyan-links.pages.dev](https://kalyan-links.pages.dev/) | Public page and optional Pages Functions |
+| Firebase Hosting | [kalyan-links.web.app](https://kalyan-links.web.app/) | Static public page |
+| GitHub Pages | [kalyan870.github.io/kalyan-links](https://kalyan870.github.io/kalyan-links/) | Static public page |
+| Netlify | Configure from this repo | Static public page via `dist/` |
+
+Cloudflare deployment: `npm run deploy:cloudflare`. Netlify uses `npm run build:static` and publishes `dist/`. GitHub Pages deploys from `main` through `.github/workflows/pages.yml`. Firebase publishes the public site from the repository root while excluding server and admin files.
+
+## Optional Clerk and Neon setup
+
+The public site does not depend on provider credentials. To enable link editing on Cloudflare Pages:
+
+1. Run [`migrations/001_featured_links.sql`](migrations/001_featured_links.sql) in your Neon database.
+2. Set `CLERK_PUBLISHABLE_KEY`, `CLERK_JWT_KEY`, `CLERK_AUTHORIZED_PARTIES`, `ADMIN_CLERK_USER_ID`, and `NEON_DATABASE_URL` in Cloudflare Pages **Settings → Variables and Secrets**.
+3. Restrict Clerk sign-up to your account and allow the production site origin.
+4. Redeploy Cloudflare Pages and open [`/admin.html`](https://kalyan-links.pages.dev/admin.html).
+
+The Pages Function verifies the Clerk token and configured admin user on every write. Database credentials and JWT verification keys stay server-side. Do not commit real keys or `.dev.vars`.
+
+## Security notes
+
+- Admin write APIs require a verified Clerk session and the configured admin user ID.
+- Link fields are validated, destinations must use HTTPS, and database writes use parameterized queries.
+- Static builds exclude Cloudflare Functions, migrations, provider secrets, and the admin interface.
+- Static-host security headers deny framing and disable unused browser capabilities.
+

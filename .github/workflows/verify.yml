@@ -1,0 +1,37 @@
+name: Verify site
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: node --check functions/api/config.js
+      - run: node --check functions/api/links.js
+      - run: node --check js/admin.js
+      - run: node --check js/main.js
+      - name: Confirm static output excludes admin code
+        run: |
+          npm run build:static
+          test ! -e dist/admin.html
+          test ! -e dist/js/admin.js
+          test -e dist/index.html
+          test -e dist/js/main.js
