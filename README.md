@@ -62,20 +62,14 @@ The API limits link fields, requires HTTPS destinations, uses parameterized Neon
 
 ## Deploy to Netlify
 
-### Option A — Drag and drop
-1. Zip this folder (or select the folder contents).
-2. Go to [app.netlify.com/drop](https://app.netlify.com/drop).
-3. Drop the folder. Netlify gives you a live URL.
+This is a static-only mirror. Build the public output first so backend source, migrations, and admin code are not published.
 
-### Option B — Netlify CLI
+### Netlify CLI
+
 ```bash
-npm install -g netlify-cli
-netlify login
-netlify deploy --prod --dir=.
+npm ci
+npm run build:static
+npx netlify deploy --prod --dir=dist
 ```
 
-### Option C — Git
-1. Push this folder to a GitHub repo.
-2. In Netlify: **Add new site → Import an existing project**.
-3. Build settings: leave build command empty; publish directory `.`
-4. Deploy.
+For a Git-connected Netlify site, use build command `npm run build:static` and publish directory `dist` (also set in `netlify.toml`). The Clerk/Neon API runs only on Cloudflare Pages.

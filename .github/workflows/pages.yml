@@ -27,7 +27,9 @@ jobs:
         run: |
           mkdir -p dist
           cp index.html dist/
-          cp -r css js public dist/
+          cp -r css public dist/
+          mkdir -p dist/js
+          cp js/main.js dist/js/
           cp favicon.svg robots.txt sitemap.xml dist/
       - uses: actions/upload-pages-artifact@v3
         with:
