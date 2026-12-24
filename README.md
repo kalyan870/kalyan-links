@@ -13,6 +13,12 @@
 
 > **Admin setup status:** the public site is live. The optional Clerk/Neon admin API needs owner credentials and the database migration configured in Cloudflare before link edits are enabled; the static page remains usable without them.
 
+## Live preview
+
+![Live screenshot of Kalyan Links](docs/screenshots/live-preview.png)
+
+[Open the live app →](https://kalyan-links.pages.dev/)
+
 ## Preview
 
 | Desktop | Mobile |
